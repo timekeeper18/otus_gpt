@@ -6,7 +6,7 @@ from transformers import (
     TrainingArguments
 )
 from peft import LoraConfig, get_peft_model
-from trl import SFTTrainer
+from trl import SFTConfig, SFTTrainer
 from data_prepare import load_or_create_dataset
 from config import *
 
@@ -64,14 +64,28 @@ def train():
         report_to="none",          # отключаем wandb/tensorboard для простоты
         remove_unused_columns=False,
     )
+    # Создаем объект с SFT-конфигурацией.
+    sft_config = SFTConfig(
+        output_dir=OUTPUT_DIR,  # <-- Путь для сохранения модели
+        per_device_train_batch_size=BATCH_SIZE,
+        gradient_accumulation_steps=GRADIENT_ACCUMULATION_STEPS,
+        num_train_epochs=EPOCHS,
+        learning_rate=LEARNING_RATE,
+        fp16=FP16,
+        logging_steps=LOGGING_STEPS,
+        save_total_limit=SAVE_TOTAL_LIMIT,
+        report_to="none",
+        remove_unused_columns=False,
+        dataset_text_field="text",  # <-- Указываем поле с данными
+        max_length=MAX_SEQ_LENGTH,  # <-- Указываем длину последовательности
+    )
 
+    # А теперь передаем sft_config в SFTTrainer
     trainer = SFTTrainer(
         model=model,
-        args=training_args,
         train_dataset=dataset,
-        tokenizer=tokenizer,
-        max_seq_length=MAX_SEQ_LENGTH,
-        dataset_text_field="text",   # ключ в датасете с текстом промпт-ответ
+        processing_class=tokenizer,
+        args=sft_config,  # <-- Сюда передаем весь объект конфигурации
     )
 
     print("Начинаем обучение...")

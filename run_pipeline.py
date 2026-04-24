@@ -15,4 +15,4 @@ if __name__ == "__main__":
     # Этап 2: обучение
     run_script("train.py")
     # Этап 3: запуск бота в Gradio
-    run_script("inference.py", "--gradio")
+    run_script("inference.py --gradio")
